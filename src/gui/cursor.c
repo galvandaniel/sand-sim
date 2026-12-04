@@ -59,7 +59,7 @@ void destroy_cursor(struct Cursor *cursor)
 }
 
 
-struct SandboxPoint scale_screen_coords(SDL_FPoint window_coords, struct Sandbox *sandbox)
+struct SandboxPoint scale_screen_coords(SDL_FPoint window_coords, const struct Sandbox *sandbox)
 {
     // Downscale the window coordinates to sandbox coordinates.
     float raw_row = window_coords.y / TILE_SCALE;

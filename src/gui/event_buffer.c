@@ -7,7 +7,7 @@
 #include <stdlib.h>
 
 // Maximum size of a string which is to describe an `SDL_Event`.
-constexpr int MAX_EVENT_DESCRIPTION_LENGTH = 256;
+static constexpr int MAX_EVENT_DESCRIPTION_LENGTH = 256;
 
 
 struct EventBuffer *create_event_buffer()

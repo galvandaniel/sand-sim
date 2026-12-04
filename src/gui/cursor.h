@@ -12,7 +12,7 @@
  * draw 1 side of 1 particle tile in the sandbox.
  * Ex: TILE_SCALE = 8 indicates 1 tile particle takes up 64 screen pixels.
  * 
- * The value of this constant is consistent with the (n x n) dimensions of
+ * The value of this constant is invariant with the (n x n) dimensions of
  * assets/tiles/$(tile_type).png for the sandbox to display as intended.
  * Ex: If sand.png is 8x8, TILE_SCALE is 8.
  */
@@ -89,15 +89,15 @@ void destroy_cursor(struct Cursor *cursor);
  * coodinates.
  * @return (x, y) scaled to (row, col) coordinates packed into a point.
  */
-struct SandboxPoint scale_screen_coords(SDL_FPoint window_coords, struct Sandbox *sandbox);
+struct SandboxPoint scale_screen_coords(SDL_FPoint window_coords, const struct Sandbox *sandbox);
 
 
 /**
  * Scale the given (row, col) sandbox coordinates located in some sandbox up to 
  * (x, y) SDL screen space coordinates.
  * 
- * row is scaled by `TILE_SCALE` up to a y screen coordinate.
- * col is scaled by `TILE_SCALE` up to a x screen coordinate.
+ * row is scaled by `TILE_SCALE` up to y screen coordinate.
+ * col is scaled by `TILE_SCALE` up to x screen coordinate.
  * 
  * This function assumes the given coordinates are valid for whatever sandbox
  * they came from.

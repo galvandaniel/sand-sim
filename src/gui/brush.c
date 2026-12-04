@@ -59,7 +59,7 @@ void brush_increment_mode(struct Brush *brush)
 }
 
 
-void brush_alter_tile(struct Brush *brush, struct Sandbox *sandbox)
+void brush_alter_tile(const struct Brush *brush, struct Sandbox *sandbox)
 {
     // Get target area and perform mouse mode operation for all tiles in target
     // area.
@@ -107,7 +107,7 @@ int get_target_size(int radius)
 }
 
 
-void get_brush_target_area(struct Brush *brush, struct Sandbox *sandbox, struct SandboxPoint *target_area)
+void get_brush_target_area(const struct Brush *brush, const struct Sandbox *sandbox, struct SandboxPoint *target_area)
 {
 
     int radius = brush->target_radius;

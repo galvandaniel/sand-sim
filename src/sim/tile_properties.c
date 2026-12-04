@@ -13,7 +13,7 @@
 /**
  * Air refers to the empty tile, not oxygen, so it is not a gas.
  */
-constexpr struct TileProperties AIR_PROPERTIES = 
+static constexpr struct TileProperties AIR_PROPERTIES =
 {
     .is_subject_to_gravity = false,
     .is_solid = false,
@@ -29,7 +29,7 @@ constexpr struct TileProperties AIR_PROPERTIES =
 /**
  * Sand falls and piles up in liquids.
  */
-constexpr struct TileProperties SAND_PROPERTIES =
+static constexpr struct TileProperties SAND_PROPERTIES =
 {
     .is_subject_to_gravity = true,
     .is_solid = true,
@@ -44,7 +44,7 @@ constexpr struct TileProperties SAND_PROPERTIES =
 /**
  * Water behaves like sand, except it flows ontop of solids.
  */
-constexpr struct TileProperties WATER_PROPERTIES =
+static constexpr struct TileProperties WATER_PROPERTIES =
 {
     .is_subject_to_gravity = true,
     .is_solid = false,
@@ -59,7 +59,7 @@ constexpr struct TileProperties WATER_PROPERTIES =
 /**
  * Wood behaves like solid floating ground, except it burns.
  */
-constexpr struct TileProperties WOOD_PROPERTIES =
+static constexpr struct TileProperties WOOD_PROPERTIES =
 {
     .is_subject_to_gravity = false,
     .is_solid = true,
@@ -75,7 +75,7 @@ constexpr struct TileProperties WOOD_PROPERTIES =
 /**
  * Steam rises, then disappears.
  */
-constexpr struct TileProperties STEAM_PROPERTIES =
+static constexpr struct TileProperties STEAM_PROPERTIES =
 {
     .is_subject_to_gravity = false,
     .is_solid = false,
@@ -90,7 +90,7 @@ constexpr struct TileProperties STEAM_PROPERTIES =
 /**
  * Fire rises, then disappears, but more quickly than steam.
  */
-constexpr struct TileProperties FIRE_PROPERTIES =
+static constexpr struct TileProperties FIRE_PROPERTIES =
 {
     .is_subject_to_gravity = false,
     .is_solid = false,
@@ -106,7 +106,7 @@ constexpr struct TileProperties FIRE_PROPERTIES =
 /**
  * Fuel behaves like water, except it burns very quickly.
  */
-constexpr struct TileProperties FUEL_PROPERTIES =
+static constexpr struct TileProperties FUEL_PROPERTIES =
 {
     .is_subject_to_gravity = true,
     .is_solid = false,

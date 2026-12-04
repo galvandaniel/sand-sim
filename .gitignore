@@ -52,6 +52,9 @@ dkms.conf
 .venv/
 venv/
 
+# CLion folder
+.idea
+
 # sand binaries and DLLs as produced by build commands.
 sand-sim*
 *.dll

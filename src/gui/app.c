@@ -21,7 +21,6 @@
 #include <stdlib.h>
 #include <assert.h>
 #include <stdint.h>
-#include <stddef.h>
 
 const char *TILE_TEXTURE_FILENAMES[] = {
     [AIR] = "assets/tiles/air.png",
@@ -77,7 +76,7 @@ static SDL_Texture *PANEL_TEXTURES[NUM_TILE_TYPES] = {};
  *
  * @param app Owning GUI application holding renderer to load textures onto.
  */
-static void init_textures(struct Application *app)
+static void init_textures(const struct Application *app)
 {
     if (*TILE_TEXTURES != nullptr || *PANEL_TEXTURES != nullptr)
     {
@@ -154,7 +153,7 @@ static void destroy_textures(void)
  * @param texture Loaded texture to draw.
  * @param window_coords x,y screen coordinates to draw texture at.
  */
-static void draw_texture(struct Application *app, SDL_Texture *texture, SDL_FPoint window_coords)
+static void draw_texture(const struct Application *app, SDL_Texture *texture, SDL_FPoint window_coords)
 {
     // Setup rectangle to draw texture.
     SDL_FRect dest;
@@ -179,24 +178,23 @@ static void draw_texture(struct Application *app, SDL_Texture *texture, SDL_FPoi
  * @param do_fill If true, rectangle is filled with color. If false, only
  * outline of rectangle with color is drawn.
  */
-static void draw_rectangle(struct Application *app, SDL_FRect rect, SDL_Color color, bool do_fill)
+static void draw_rectangle(const struct Application *app, SDL_FRect rect, SDL_Color color, bool do_fill)
 {
     // Draw a fill rectangle or rectangle outline, depending on parameter.
     SDL_CHECK(SDL_SetRenderDrawColor(app->renderer, color.r, color.g, color.b, color.a));
-    bool (*rect_blitter)(SDL_Renderer *, const SDL_FRect *);
-    rect_blitter = do_fill ? SDL_RenderFillRect : SDL_RenderRect;
-    SDL_CHECK(rect_blitter(app->renderer, &rect));
+    bool (*blitter)(SDL_Renderer *, const SDL_FRect *) = do_fill ? &SDL_RenderFillRect : &SDL_RenderRect;
+    SDL_CHECK(blitter(app->renderer, &rect));
 }
 
 
 /**
- * Setup a black background on the given application.
+ * Set up a black background on the given application.
  *
  * This background can be used as a base for further blitting.
  *
  * @param app App whose background to set.
  */
-static void set_black_background(struct Application *app)
+static void set_black_background(const struct Application *app)
 {
     SDL_CHECK(SDL_SetRenderDrawColor(app->renderer, BLACK.r, BLACK.g, BLACK.b, BLACK.a));
     SDL_CHECK(SDL_RenderClear(app->renderer));
@@ -214,7 +212,7 @@ static void set_black_background(struct Application *app)
  * @param coords Coordinates of some tile located inside the sandbox owned by
  * the passed app.
  */
-void draw_tile(struct Application *app, struct SandboxPoint coords)
+static void draw_tile(const struct Application *app, struct SandboxPoint coords)
 {
     Tile tile = get_tile(app->sandbox, coords);
 
@@ -248,7 +246,7 @@ void draw_tile(struct Application *app, struct SandboxPoint coords)
  * @param app GUI application to draw a single tile of target area highlight.
  * @param coords Sandbox coordinates of tile to draw highlight for.
  */
-static void draw_tile_highlight(struct Application *app, struct SandboxPoint coords)
+static void draw_tile_highlight(const struct Application *app, struct SandboxPoint coords)
 {
     SDL_FPoint highlight_coords = scale_sandbox_coords(coords);
 
@@ -286,7 +284,7 @@ static void draw_tile_highlight(struct Application *app, struct SandboxPoint coo
  * 
  * @param app GUI Application to draw drawing-area highlight for.
  */
-static void draw_highlight(struct Application *app)
+static void draw_highlight(const struct Application *app)
 {
     // Get target area and draw a single tile highlight over all coordinates.
     int target_area_size = get_target_size(MAX_TARGET_RADIUS);
@@ -308,7 +306,7 @@ static void draw_highlight(struct Application *app)
  *
  * @param app App whose owned sandbox will be drawn.
  */
-static void draw_sandbox(struct Application *app)
+static void draw_sandbox(const struct Application *app)
 {
     for (int row = 0; row < app->sandbox->height; row++)
     {
@@ -327,7 +325,7 @@ static void draw_sandbox(struct Application *app)
  *
  * @param app App to render UI elements to.
  */
-void draw_ui(struct Application *app)
+static void draw_ui(const struct Application *app)
 {
     draw_highlight(app);
 
@@ -345,7 +343,7 @@ void draw_ui(struct Application *app)
  * @param event Mouse event containing mouse data to extract.
  * @return AppResult indicating next app state after reacting to event.
  */
-static SDL_AppResult do_mouse_button_down(struct Application *app, SDL_MouseButtonEvent *event)
+static SDL_AppResult do_mouse_button_down(struct Application *app, const SDL_MouseButtonEvent *event)
 {
     unsigned char mouse_button = event->button;
 
@@ -374,7 +372,7 @@ static SDL_AppResult do_mouse_button_down(struct Application *app, SDL_MouseButt
  * @param event Mouse event containing mouse data to extract.
  * @return AppResult indicating next app state after reacting to event.
  */
-static SDL_AppResult do_mouse_button_up(struct Application *app, SDL_MouseButtonEvent *event)
+static SDL_AppResult do_mouse_button_up(struct Application *app, const SDL_MouseButtonEvent *event)
 {
     unsigned char mouse_button = event->button;
 
@@ -404,7 +402,7 @@ static SDL_AppResult do_mouse_button_up(struct Application *app, SDL_MouseButton
  * @param event Mouse wheel event containing data on wheel motion.
  * @return AppResult indicating next app state after reacting to event.
  */
-static SDL_AppResult do_mouse_wheel_motion(struct Application *app, SDL_MouseWheelEvent *event)
+static SDL_AppResult do_mouse_wheel_motion(struct Application *app, const SDL_MouseWheelEvent *event)
 {
     float vertical_scroll = event->y;
 
@@ -420,7 +418,7 @@ static SDL_AppResult do_mouse_wheel_motion(struct Application *app, SDL_MouseWhe
     // Switch type when scrolling mouse.
     // Rollover type depending on scroll direction when result would exceed valid type bounds. 
     enum TileType current_type = app->brush->selected_type;
-    enum TileType new_type = SAND;
+    enum TileType new_type;
     if (vertical_scroll > 0)
     {
         new_type = current_type >= NUM_TILE_TYPES - 1 ? SAND : current_type + 1;
@@ -442,7 +440,7 @@ static SDL_AppResult do_mouse_wheel_motion(struct Application *app, SDL_MouseWhe
  * @param event Keyboard event containing data on what key was pressed.
  * @return AppResult indicating next app state after reacting to event.
  */
-static SDL_AppResult do_keyboard_press(struct Application *app, SDL_KeyboardEvent *event)
+static SDL_AppResult do_keyboard_press(struct Application *app, const SDL_KeyboardEvent *event)
 {
     // Gather information about the key pressed.
     SDL_Keycode keycode = event->key;
@@ -500,7 +498,7 @@ static SDL_AppResult do_keyboard_press(struct Application *app, SDL_KeyboardEven
  * @param event Keyboard event containing data on what key was released.
  * @return AppResult indicating next app state after reacting to event.
  */
-static SDL_AppResult do_keyboard_release(struct Application *app, SDL_KeyboardEvent *event)
+static SDL_AppResult do_keyboard_release(struct Application *app, const SDL_KeyboardEvent *event)
 {
     // Gather information about the key released.
     SDL_Keycode keycode = event->key;
@@ -639,7 +637,7 @@ SDL_AppResult app_update(struct Application *app)
 }
 
 
-void app_render(struct Application *app)
+void app_render(const struct Application *app)
 {
     if (app == nullptr)
     {

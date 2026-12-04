@@ -15,11 +15,11 @@
 /**
  * Various color constants.
  */
-constexpr SDL_Color NO_COLOR = {.r = 0, .g = 0, .b = 0, .a = 0};
-constexpr SDL_Color RED = {.r = 255, .g = 0, .b = 0, .a = 255};
-constexpr SDL_Color WHITE = {.r = 255, .g = 255, .b = 255, .a = 255};
-constexpr SDL_Color BLACK = {.r = 0, .g = 0, .b = 0, .a = 255};
-constexpr SDL_PixelFormat ALPHA_PIXEL_FORMAT = SDL_PIXELFORMAT_RGBA32;
+static constexpr SDL_Color NO_COLOR = {.r = 0, .g = 0, .b = 0, .a = 0};
+static constexpr SDL_Color RED = {.r = 255, .g = 0, .b = 0, .a = 255};
+static constexpr SDL_Color WHITE = {.r = 255, .g = 255, .b = 255, .a = 255};
+static constexpr SDL_Color BLACK = {.r = 0, .g = 0, .b = 0, .a = 255};
+static constexpr SDL_PixelFormat ALPHA_PIXEL_FORMAT = SDL_PIXELFORMAT_RGBA32;
 
 
 /**
@@ -46,7 +46,7 @@ bool is_vsync_enabled(SDL_Renderer *renderer);
  * Given the filename for a location to a JPG or PNG, load the image as an
  * SDL_Texture on the given renderer.
  *
- * @param app Renderer to load image on.
+ * @param renderer Renderer to load image on.
  * @param filename Filepath of image to load from, relative to program location.
  * @return Image loaded as SDL_Texture
  */
@@ -62,7 +62,7 @@ SDL_Texture *load_texture(SDL_Renderer *renderer, const char *filename);
  * This will force the resulting texture to have an SDL pixel format which
  * supports an alpha channel.
  * 
- * @param app Renderer to load image on.
+ * @param renderer Renderer to load image on.
  * @param filename Filepath of image to load from, relative to program location.
  * @param alpha Alpha value of returned SDL_Texture for displaying with opacity.
  * @return Transparent image loaded as SDL_Texture.
