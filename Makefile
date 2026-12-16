@@ -4,12 +4,6 @@
 #
 # This Makefile is not intended to be called directly, but instead used by
 # the auxiliary build script, build.bat, so clang is available in PATH.
-# 
-# To compile Windows version: `.\build.bat`
-
-# Path to SDL dependencies as used by clang + MSVC.
-SDL_PATH_VC = libs/VC/SDL3-3.4.0
-SDL_IMAGE_PATH_VC = libs/VC/SDL3_image-3.4.0
 
 # SDL VC implementation depends on Shell32.dll, Windows shell GUI library.
 LDFLAGS = $(LDFLAGS) -lShell32
@@ -34,7 +28,7 @@ $(OUTPUT).exe: $(WIN_OBJS) $(HDRS)
 
 debug: $(WIN_DEBUG_OBJS) $(HDRS)
 	$(CC) -o $(OUTPUT).exe $(WIN_DEBUG_OBJS) $(DEBUG_LDFLAGS)
-	cp "$(SDL_PATH_VC)/lib/x64/SDL3.dll" .
+	cp "$(SDL_PATH_VC)/fc lib/x64/SDL3.dll" .
 	cp "$(SDL_IMAGE_PATH_VC)/lib/x64/SDL3_image.dll" .
 	cp $(SDL_IMAGE_PATH_VC)/lib/x64/optional/*.dll .
 

@@ -5,7 +5,6 @@
 #include "sim/sandbox.h"
 
 #include <SDL3/SDL.h>
-#include <SDL3/SDL_rect.h>
 
 /**
  * Scale-factor representing how many pixels in SDL screen space it takes to 

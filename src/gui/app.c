@@ -16,7 +16,6 @@
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_render.h>
-#include <SDL3_image/SDL_image.h>
 
 #include <stdlib.h>
 #include <assert.h>
@@ -116,7 +115,7 @@ static void init_tile_colors(void)
 
     for (int i = 0; i < NUM_TILE_TYPES; i++)
     {
-        SDL_Surface *tile_surface = SDL_CHECK(IMG_Load(TILE_TEXTURE_FILENAMES[i]));
+        SDL_Surface *tile_surface = load_surface(TILE_TEXTURE_FILENAMES[i]);
         TILE_COLORS[i] = get_pixel(tile_surface, topleft);
         SDL_DestroySurface(tile_surface);
     }
@@ -360,8 +359,6 @@ static SDL_AppResult do_mouse_button_down(struct Application *app, const SDL_Mou
         default:
             return SDL_APP_CONTINUE;
     }
-
-    return SDL_APP_CONTINUE;
 }
 
 
