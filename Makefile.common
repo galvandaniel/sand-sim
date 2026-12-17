@@ -11,7 +11,6 @@ SOURCE_DEPS_PATH = external
 SDL_PATH_MINGW = $(PRECOMPILED_DEPS_PATH)/mingw/SDL3-3.4.2/x86_64-w64-mingw32
 
 SDL_PATH_VC = $(PRECOMPILED_DEPS_PATH)/VC/SDL3-3.4.0
-SDL_IMAGE_PATH_VC = $(PRECOMPILED_DEPS_PATH)/VC/SDL3_image-3.4.0
 
 # Header-only and Header+source dependency paths.
 SPNG_PATH = $(SOURCE_DEPS_PATH)/libspng-0.7.4/spng
