@@ -20,14 +20,16 @@ MINIZ_PATH = $(SOURCE_DEPS_PATH)/miniz-3.1.2
 # Basic compiler settings universal to any source file compiled by project.
 # Use C23 standard, level 2 optimization level (Explicit choice not to use O3, reduces binary size.)
 # We call C23 as C2x for compatability with older MinGW versions (Ex: Ubuntu 26.04 in 2026-2027 only comes with MinGW 13)
-# DSPNG_STATIC: Controls non-DLL spng symbol exports on Windows. No effect on Linux build.
+# DSPNG_STATIC: Controls non-DLL spng symbol exports on Windows. Must apply to all project source files which use spng. No effect on Linux build.
+# _CRT_SECURE_NO_WARNINGS: Disable Windows warnings from not using Annex K, which is not supported on Debian-based systems.
 CC = clang
 BASE_CFLAGS = -std=c2x \
               -O2 \
               -I src \
               -I $(SPNG_PATH) \
               -I $(MINIZ_PATH) \
-              -DSPNG_STATIC
+              -DSPNG_STATIC \
+              -D_CRT_SECURE_NO_WARNINGS
 
 # Compiler flags only for any project-defined source files. That is, any sand-sim project files.
 CFLAGS = $(BASE_CFLAGS) \
@@ -86,6 +88,7 @@ SRCS = src/sandsim_cli.c \
        src/gui/brush.c \
        src/gui/event_buffer.c\
 
+# Vendored source files of third-party libraries.
 DEPS_SRCS = $(SPNG_PATH)/spng.c \
             $(MINIZ_PATH)/miniz.c
 

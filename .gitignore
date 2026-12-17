@@ -6,6 +6,7 @@
 *.ko
 *.obj
 *.debugobj
+*.depobj
 *.elf
 
 # Vim editor files
