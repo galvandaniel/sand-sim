@@ -3,13 +3,35 @@
 # Binary executable name.
 OUTPUT = sand-sim
 
-CC = clang
+# Dependency directory names by precompiled vs. source code.
+PRECOMPILED_DEPS_PATH = libs
+SOURCE_DEPS_PATH = external
 
-# Use C23 standard, level 2 optimization level, and very high warning level.
-# We call C23 as C2x for compatability with older MinGW versions (Ex: Ubuntu 26.04 in 2026-2027 only comes with MinGW 13!)
-CFLAGS = -std=c2x \
-         -I src \
-         -O2 \
+# Precompiled dependency paths.
+SDL_PATH_MINGW = $(PRECOMPILED_DEPS_PATH)/mingw/SDL3-3.4.2/x86_64-w64-mingw32
+
+SDL_PATH_VC = $(PRECOMPILED_DEPS_PATH)/VC/SDL3-3.4.0
+
+# Header-only and Header+source dependency paths.
+SPNG_PATH = $(SOURCE_DEPS_PATH)/libspng-0.7.4/spng
+MINIZ_PATH = $(SOURCE_DEPS_PATH)/miniz-3.1.2
+
+# Basic compiler settings universal to any source file compiled by project.
+# Use C23 standard, level 2 optimization level (Explicit choice not to use O3, reduces binary size.)
+# We call C23 as C2x for compatability with older MinGW versions (Ex: Ubuntu 26.04 in 2026-2027 only comes with MinGW 13)
+# DSPNG_STATIC: Controls non-DLL spng symbol exports on Windows. Must apply to all project source files which use spng. No effect on Linux build.
+# _CRT_SECURE_NO_WARNINGS: Disable Windows warnings from not using Annex K, which is not supported on Debian-based systems.
+CC = clang
+BASE_CFLAGS = -std=c2x \
+              -O2 \
+              -I src \
+              -I $(SPNG_PATH) \
+              -I $(MINIZ_PATH) \
+              -DSPNG_STATIC \
+              -D_CRT_SECURE_NO_WARNINGS
+
+# Compiler flags only for any project-defined source files. That is, any sand-sim project files.
+CFLAGS = $(BASE_CFLAGS) \
          -Wall \
          -Wextra \
          -Wpedantic \
@@ -29,21 +51,32 @@ CFLAGS = -std=c2x \
          -Wwrite-strings
 #-Wmissing-prototypes (Bugged in SDL3 with mingw)
 
+# Disable warnings on dependencies. We don't maintain dependencies.
+#
+# Enable various dependency configuration:
+# SPNG_USE_MINIZ: Enable libspng usage of miniz.
+# MINIZ_NO_STDIO: Disable miniz usage of POSIX-extension stdio.h functions.
+DEPS_CFLAGS = $(BASE_CFLAGS) \
+              -w \
+              -DSPNG_USE_MINIZ \
+              -DMINIZ_NO_STDIO
+
 # Flags for using Address and LeakSanitizer from LLVM.
 ASAN_FLAGS = -fsanitize=address -fsanitize=undefined -fno-omit-frame-pointer
+
+# Debug flags which apply only to project-defined source files. Disable optimizations.
 DEBUG_CFLAGS = $(CFLAGS:O2=O0) -g -gpubnames $(ASAN_FLAGS)
 
-# Linker flags common to all build targets. 
-# (There are none... left empty for now.)
+# Linker flags common to all project build targets.
+# (Non-debug LDFLAGS empty for now)
 LDFLAGS =
 DEBUG_LDFLAGS = $(LDFLAGS) $(ASAN_FLAGS)
 
-# Manually listed source files. 
+# Manually listed source files.
 #
-# GNUmake Keyword 'wildcard' is an extension and therefore not portable across 
+# GNUmake Keyword 'wildcard' is an extension and therefore not portable across
 # NMAKE. For this reason, source files are listed manually here.
-SRCS = src/main.c \
-       src/sandsim_cli.c \
+SRCS = src/sandsim_cli.c \
        src/utils.c \
        src/sim/sandbox.c \
        src/sim/tile.c \
@@ -52,16 +85,30 @@ SRCS = src/main.c \
        src/gui/app.c \
        src/gui/cursor.c \
        src/gui/brush.c \
-       src/gui/event_buffer.c \
+       src/gui/event_buffer.c\
 
-# Assume all user-defined .c have a respective .h, with the exception of main.c.
-HDRS = $(SRCS:src/main.c= )
+# Vendored source files of third-party libraries.
+DEPS_SRCS = $(SPNG_PATH)/spng.c \
+            $(MINIZ_PATH)/miniz.c
 
-# Object extension matters to GCC, and for Windows its a convention to stick to.
-GNU_OBJS = $(SRCS:.c=.o)
-WIN_OBJS = $(SRCS:.c=.obj)
-DEBUG_OBJS = $(SRCS:.c=_debug.o)
-WIN_DEBUG_OBJS = $(SRCS:.c=.debugobj)
+# Assume all project-defined .c have a respective .h, with the exception of main.c.
+HDRS = $(SRCS:.c=.h)
+DEPS_HDRS = $(DEPS_SRCS:.c=.h)
+
+# GCC discriminates by object extension, so must use '.o' for GNU and '.obj' for MSVC.
+# Add main.c/.o/.obj explicitly.
+OBJS = src/main.o $(SRCS:.c=.o)
+DEPS_OBJS = $(DEPS_SRCS:.c=.dep.o)
+DEBUG_OBJS = src/main.debug.o $(SRCS:.c=.debug.o)
+
+WIN_OBJS = src/main.obj $(SRCS:.c=.obj)
+WIN_DEPS_OBJS = $(DEPS_SRCS:.c=.depobj)
+WIN_DEBUG_OBJS = src/main.debugobj $(SRCS:.c=.debugobj)
 
 # Targets to delete on clean.
-RM_TARGETS = *.out *.o *.obj $(GNU_OBJS) $(WIN_OBJS) $(DEBUG_OBJS) $(WIN_DEBUG_OBJS) *.exe *.dll LICENSE.* sand-sim*
+RM_TARGETS = *.out \
+             *.o \
+             *.obj \
+             $(OBJS) $(DEPS_OBJS) $(DEBUG_OBJS) \
+             $(WIN_OBJS) $(WIN_DEPS_OBJS) $(WIN_DEBUG_OBJS) \
+             *.exe *.dll LICENSE.* sand-sim*

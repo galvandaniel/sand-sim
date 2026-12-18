@@ -7,7 +7,7 @@
 #include <SDL3/SDL.h>
 
 
-void print_usage_string(char *binary_name)
+void print_usage_string(const char *binary_name)
 {
     // Prefer SDL_Log over printf for portability. Does not require SDL_init.
     SDL_Log("Sand Simulation, a simple sandbox simulation written in C using SDL3.\n"
@@ -108,7 +108,7 @@ bool parse_args(int argc, char **argv, int *dimensions)
             return false;
         }
 
-        // Auto scale within bounds of smallest and largest dimensions.
+        // Autoscale within bounds of smallest and largest dimensions.
         dimensions[width_index] = clamp(user_width, SANDBOX_SMALL_WIDTH, SANDBOX_LARGE_WIDTH);
         dimensions[height_index] = clamp(user_height, SANDBOX_SMALL_HEIGHT, SANDBOX_LARGE_HEIGHT);
     }

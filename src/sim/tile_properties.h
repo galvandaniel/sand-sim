@@ -81,7 +81,7 @@ bool tile_is_gas(Tile tile);
  * 
  * An incendiary lights burnable tiles on fire by being close to them.
  * 
- * @param tile Tile to determine if can light other tiles on fire or not.
+ * @param tile Tile to determine if tile can light other tiles on fire or not.
  * @return True if tile can light others on fire, false otherwise.
  */
 bool tile_is_incendiary(Tile tile);

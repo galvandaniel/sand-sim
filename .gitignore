@@ -6,6 +6,7 @@
 *.ko
 *.obj
 *.debugobj
+*.depobj
 *.elf
 
 # Vim editor files
@@ -51,6 +52,9 @@ dkms.conf
 # Python virtual environments
 .venv/
 venv/
+
+# CLion folder
+.idea
 
 # sand binaries and DLLs as produced by build commands.
 sand-sim*

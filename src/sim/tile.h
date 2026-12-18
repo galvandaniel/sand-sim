@@ -34,7 +34,7 @@ enum TileType
 
 
 /**
- * Return the type of a tile, describing its properties in simulation.
+ * Return type of tile, describing its properties in simulation.
  *
  * @param tile Tile to fetch type of.
  * @return Value from 0 to 15 representing the type of tile given.
@@ -44,7 +44,8 @@ enum TileType get_tile_type(Tile tile);
 /**
  * Determine whether the two given tiles have the type tile type.
  * 
- * @param tile, other_tile Tiles to determine if they have same type.
+ * @param tile Tiles to determine if they have same type.
+ * @param other_tile Tiles to determine if they have same type.
  * @return True if tiles have same tile type, false otherwise.
  */
 bool tiles_are_same_type(Tile tile, Tile other_tile);

@@ -16,7 +16,7 @@
  * @param coords (row, col) coordinates to flatten with respect to `sandbox`.
  * @return Flattened integer index for accessing tile grid of `sandbox`.
  *  */
-static int get_flat_idx(struct Sandbox *sandbox, struct SandboxPoint coords)
+static int get_flat_idx(const struct Sandbox *sandbox, struct SandboxPoint coords)
 {
     return (coords.row * sandbox->width) + coords.col;
 }
@@ -30,7 +30,7 @@ static int get_flat_idx(struct Sandbox *sandbox, struct SandboxPoint coords)
  * @param flat_idx Index into underlying grod of `sandbox`.
  * @return (row, col) packed coordinates into `sandbox`.
  */
-static struct SandboxPoint get_packed_idx(struct Sandbox *sandbox, int flat_idx)
+static struct SandboxPoint get_packed_idx(const struct Sandbox *sandbox, int flat_idx)
 {
     // Flattened index is always a multiple of width + some remainder (col).
     int col = flat_idx % sandbox->width;
@@ -50,7 +50,7 @@ static struct SandboxPoint get_packed_idx(struct Sandbox *sandbox, int flat_idx)
  * @param coords (row, col) coordinates of tile to read from sandbox.
  * @return Pointer to tile particle from `sandbox` located at `coords`.
  */
-static Tile *get_tile_ref(struct Sandbox *sandbox, struct SandboxPoint coords)
+static Tile *get_tile_ref(const struct Sandbox *sandbox, struct SandboxPoint coords)
 {
     assert(!is_coord_oob(sandbox, coords) 
         && "ERROR: Attempt to access sandbox tile OOB!\n");
@@ -79,7 +79,7 @@ static void swap_tiles(struct Sandbox *sandbox, struct SandboxPoint coords, stru
  * Perform a random roll on whether the given tile should survive to the next
  * frame of simulation or not. This depends on the tile's survival odds.
  * 
- * @param tile Tile to determine if should survive to next frame or not.
+ * @param tile Tile in question to determine if it should survive to next frame or not.
  * @return True if tile survives, false if tile dies and is replaced by air.
  */
 static bool roll_should_tile_survive(Tile tile)
@@ -104,11 +104,10 @@ static bool roll_should_tile_survive(Tile tile)
  * If the given tile cannot burn at all, no randomness or roll is performed.
  * 
  * @param sandbox Sandbox containing tile to test for burn condition.
- * @param coords Coordinates of tile to determine if should convert to fire on 
- * next frame or not.
+ * @param coords Coordinates of tile to determine if it should convert to fire on next frame or not.
  * @return True if roll succeeds and tile should become fire, false otherwise.
  */
-static bool roll_should_tile_burn(struct Sandbox *sandbox, struct SandboxPoint coords)
+static bool roll_should_tile_burn(const struct Sandbox *sandbox, struct SandboxPoint coords)
 {
     Tile tile = get_tile(sandbox, coords);
     double burn_chance = get_tile_burn_chance(tile);
@@ -165,11 +164,11 @@ static bool roll_should_tile_burn(struct Sandbox *sandbox, struct SandboxPoint c
  * or another liquid not of the same tile type.
  *
  * @param sandbox Sandbox to determine if target coordinates can flow to.
- * @param coords Source coordinates of tile to perform flow.
+ * @param source Source coordinates of tile to perform flow.
  * @param target Destination coordinates tile is trying to flow to.
  * @return True if the tile at coords can flow to target, false otherwise.
  */
-static bool can_flow(struct Sandbox *sandbox, struct SandboxPoint source, struct SandboxPoint target)
+static bool can_flow(const struct Sandbox *sandbox, const struct SandboxPoint source, struct SandboxPoint target)
 {
     if (is_coord_oob(sandbox, target))
     {
@@ -188,7 +187,7 @@ static bool can_flow(struct Sandbox *sandbox, struct SandboxPoint source, struct
  * Determine if the given sandbox coordinates can be lifted to the target coordinates.
  * 
  * It is assumed that the target coordinates are valid coordinates which can be
- * lifted, coordinates are not checked for consistency with anti-gravity logic.
+ * lifted, coordinates are not checked for consistency with antigravity logic.
  *
  * @param sandbox Sandbox to determine if target coordinates can be lifted to.
  * @param source Source coordinates of tile to perform lift.
@@ -196,7 +195,7 @@ static bool can_flow(struct Sandbox *sandbox, struct SandboxPoint source, struct
  * @return True if the source tile can be lifted to the target location, 
  * False otherwise.
  */
-static bool can_lift(struct Sandbox *sandbox, struct SandboxPoint source, struct SandboxPoint target)
+static bool can_lift(const struct Sandbox *sandbox, struct SandboxPoint source, struct SandboxPoint target)
 {
     // If attempting to lift OOB, reject.
     if (is_coord_oob(sandbox, target))
@@ -235,7 +234,7 @@ static bool can_lift(struct Sandbox *sandbox, struct SandboxPoint source, struct
  * @return True if the source tile can sink to the target location
  * False otherwise.
  */
-static bool can_sink(struct Sandbox *sandbox, struct SandboxPoint source, struct SandboxPoint target)
+static bool can_sink(const struct Sandbox *sandbox, struct SandboxPoint source, struct SandboxPoint target)
 {
     // Cannot sink if doing so goes OOB.
     if (is_coord_oob(sandbox, target))
@@ -480,9 +479,9 @@ bool do_lift(struct Sandbox *sandbox, struct SandboxPoint coords)
     struct SandboxPoint topright = {top.row, right.col};
 
     // Capture possible coordinates to lift to and determine whether tile
-    // at each coordinates can be lifted to any of them.
+    // at each coordinate can be lifted to any of them.
     struct SandboxPoint options[] = {topleft, top, topright, left, right};
-    const size_t num_options = sizeof(options) / sizeof(options[0]);
+    constexpr size_t num_options = sizeof(options) / sizeof(options[0]);
     bool possibilities[num_options];
 
     for (size_t i = 0; i < num_options; i++)
@@ -502,7 +501,7 @@ bool do_lift(struct Sandbox *sandbox, struct SandboxPoint coords)
         }
     }
 
-    // No lift is possible if cannot move any way upwards.
+    // No lift is possible if tile cannot move any way upwards.
     if (num_true == 0)
     {
         return false;
@@ -526,7 +525,7 @@ bool do_extinguish(struct Sandbox *sandbox, struct SandboxPoint coords)
     bool is_next_to_water = false;
     for (int i = 0; i < 4; i++)
     {
-        // If search area goes fully OOB, default to not next to water water.
+        // If search area goes fully OOB, default to not next to water.
         if (is_coord_oob(sandbox, search_area[i]))
          {
             continue;
@@ -549,7 +548,7 @@ bool do_extinguish(struct Sandbox *sandbox, struct SandboxPoint coords)
 }
 
 
-bool is_coord_oob(struct Sandbox *sandbox, struct SandboxPoint coords)
+bool is_coord_oob(const struct Sandbox *sandbox, struct SandboxPoint coords)
 {
     return (coords.row < 0 
          || coords.row >= sandbox->height
@@ -558,7 +557,7 @@ bool is_coord_oob(struct Sandbox *sandbox, struct SandboxPoint coords)
 }
 
 
-Tile get_tile(struct Sandbox *sandbox, struct SandboxPoint coords)
+Tile get_tile(const struct Sandbox *sandbox, struct SandboxPoint coords)
 {
     // Idea: Consider notion of returning 'INVALID' tile particle instead?
     assert(!is_coord_oob(sandbox, coords) 
@@ -569,7 +568,7 @@ Tile get_tile(struct Sandbox *sandbox, struct SandboxPoint coords)
 }
 
 
-Tile create_tile(struct Sandbox *sandbox, enum TileType new_type)
+Tile create_tile(const struct Sandbox *sandbox, enum TileType new_type)
 {
     // New tiles are synced to time to prevent update until next frame.
     Tile new_tile = (Tile) new_type;

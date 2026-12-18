@@ -66,7 +66,7 @@ struct Brush *create_brush();
  * 
  * If `brush` is NULL, this function does nothing.
  * 
- * @param cursor Brush to free.
+ * @param brush Brush to free.
  */
 void destroy_brush(struct Brush *brush);
 
@@ -94,11 +94,11 @@ void brush_increment_mode(struct Brush *brush);
  * coordinates scaled down sandbox coordinates via TILE_SCALE, according to the
  * brush mode. 
  * 
- * @param brush Brush whose coordiantes and selected tile type will be used
+ * @param brush Brush whose coordinates and selected tile type will be used
  * to mutate a tile in the given sandbox.
  * @param sandbox Sandbox to mutate and alter tile in according to brush data.
  */
-void brush_alter_tile(struct Brush *brush, struct Sandbox *sandbox);
+void brush_alter_tile(const struct Brush *brush, struct Sandbox *sandbox);
 
 
 /**
@@ -131,7 +131,7 @@ int get_target_size(int radius);
  * @param sandbox Sandbox bounding points within computed target area.
  * @param target_area Output to place computed target area sandbox coordonates.
  */
-void get_brush_target_area(struct Brush *brush, struct Sandbox *sandbox, struct SandboxPoint *target_area);
+void get_brush_target_area(const struct Brush *brush, const struct Sandbox *sandbox, struct SandboxPoint *target_area);
 
 
 #endif // BRUSH_H

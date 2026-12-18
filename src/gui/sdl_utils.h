@@ -1,3 +1,7 @@
+/**
+ * Module for generic SDL3 + friends helper functions and global constants.
+ */
+
 #ifndef SDL_UTILS_H
 #define SDL_UTILS_H
 
@@ -11,15 +15,13 @@
                                         const SDL_PixelFormatDetails *: sdl_check_ptr_to_const, \
                                         default: sdl_check_ptr \
                                       )(sdl_result, __FILE__, __LINE__)
-
 /**
  * Various color constants.
  */
-constexpr SDL_Color NO_COLOR = {.r = 0, .g = 0, .b = 0, .a = 0};
-constexpr SDL_Color RED = {.r = 255, .g = 0, .b = 0, .a = 255};
-constexpr SDL_Color WHITE = {.r = 255, .g = 255, .b = 255, .a = 255};
-constexpr SDL_Color BLACK = {.r = 0, .g = 0, .b = 0, .a = 255};
-constexpr SDL_PixelFormat ALPHA_PIXEL_FORMAT = SDL_PIXELFORMAT_RGBA32;
+static constexpr SDL_Color NO_COLOR = {.r = 0, .g = 0, .b = 0, .a = 0};
+static constexpr SDL_Color RED = {.r = 255, .g = 0, .b = 0, .a = 255};
+static constexpr SDL_Color WHITE = {.r = 255, .g = 255, .b = 255, .a = 255};
+static constexpr SDL_Color BLACK = {.r = 0, .g = 0, .b = 0, .a = 255};
 
 
 /**
@@ -43,31 +45,25 @@ bool is_vsync_enabled(SDL_Renderer *renderer);
 
 
 /**
- * Given the filename for a location to a JPG or PNG, load the image as an
+ * Given the filename for a location to a PNG, load the image as an SDL_Surface.
+ *
+ * @param filename
+ * @return Image loaded as SDL_Surface
+ */
+SDL_Surface *load_surface(const char *filename);
+
+
+/**
+ * Given the filename for a location to PNG, load the image as an
  * SDL_Texture on the given renderer.
  *
- * @param app Renderer to load image on.
+ * The loaded texture will have alpha blending enabled for drawing with opacity.
+ *
+ * @param renderer Renderer to load image on.
  * @param filename Filepath of image to load from, relative to program location.
  * @return Image loaded as SDL_Texture
  */
 SDL_Texture *load_texture(SDL_Renderer *renderer, const char *filename);
-
-
-
-/**
- * Given the filename of a JPG or PNG, load the image as an SDL_Texture on the
- * given renderer with the given alpha value set.
- * 
- * The loaded texture will have alpha blending enabled for drawing with opacity.
- * This will force the resulting texture to have an SDL pixel format which
- * supports an alpha channel.
- * 
- * @param app Renderer to load image on.
- * @param filename Filepath of image to load from, relative to program location.
- * @param alpha Alpha value of returned SDL_Texture for displaying with opacity.
- * @return Transparent image loaded as SDL_Texture.
- */
-SDL_Texture *load_texture_alpha(SDL_Renderer *renderer, const char *filename, unsigned char alpha);
 
 
 /**
@@ -106,5 +102,6 @@ void *sdl_check_ptr(void *sdl_ptr, const char *file, int line);
  * @return sdl_ptr as it is passed to this function.
  */
 const void *sdl_check_ptr_to_const(const void *sdl_ptr, const char *file, int line);
+
 
 #endif // SDL_UTILS_H

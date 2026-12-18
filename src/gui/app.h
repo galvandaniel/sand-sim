@@ -10,7 +10,6 @@
 #include "sim/sandbox.h"
 
 #include <SDL3/SDL.h>
-#include <SDL3_image/SDL_image.h>
 
 #include <stdint.h>
 
@@ -73,7 +72,7 @@ struct Application *create_app(const char *title, struct Sandbox *sandbox);
 /**
  * Destroy the sandbox application, freeing any memory it takes up.
  * 
- * Passing NULL to this functions does nothing
+ * Passing NULL to this function does nothing
  * 
  * @param app Owning GUI application to free.
  */
@@ -109,7 +108,7 @@ SDL_AppResult app_update(struct Application *app);
  * 
  * @param app App to display.
  */
-void app_render(struct Application *app);
+void app_render(const struct Application *app);
 
 
 /**
@@ -119,7 +118,7 @@ void app_render(struct Application *app);
  * @param app GUI Application whose data to update with respect to user input.
  * @param event Input event to update app state with respect to.
  * @return AppResult indicating next app state after processing event.
- * Can by any one of SDL_APP_CONTINUE, SDL_APP_SUCCESS, SDL_APP_FAILURE, etc.
+ * Can be any one of SDL_APP_CONTINUE, SDL_APP_SUCCESS, SDL_APP_FAILURE, etc.
  */
 SDL_AppResult process_input_event(struct Application *app, SDL_Event *event);
 

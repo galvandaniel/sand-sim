@@ -141,7 +141,7 @@ bool do_extinguish(struct Sandbox *sandbox, struct SandboxPoint coords);
  * @param coords (row, col) coordinates inside Sandbox packed into a point.
  * @return True if coords are OOB, false otherwise.
  */
-bool is_coord_oob(struct Sandbox *sandbox, struct SandboxPoint coords);
+bool is_coord_oob(const struct Sandbox *sandbox, struct SandboxPoint coords);
 
 
 /**
@@ -155,7 +155,7 @@ bool is_coord_oob(struct Sandbox *sandbox, struct SandboxPoint coords);
  * @param coords (row, col) coordinates of tile to read from sandbox.
  * @return Tile particle from `sandbox` located at `coords`.
  */
-Tile get_tile(struct Sandbox *sandbox, struct SandboxPoint coords);
+Tile get_tile(const struct Sandbox *sandbox, struct SandboxPoint coords);
 
 
 /**
@@ -164,10 +164,10 @@ Tile get_tile(struct Sandbox *sandbox, struct SandboxPoint coords);
  * a call to set_tile_updated().
  * 
  * @param sandbox Sandbox with which the returned tile is synced to.
- * @param tile_type Type which the generated tile is given.
+ * @param new_type Type which the generated tile is given.
  * @return Tile particle of the given type.
  */
-Tile create_tile(struct Sandbox *sandbox, enum TileType new_type);
+Tile create_tile(const struct Sandbox *sandbox, enum TileType new_type);
 
 
 /**

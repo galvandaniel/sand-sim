@@ -23,7 +23,8 @@
  * to memory allocation, printing the passed calling file and line number.
  * 
  * @param size Number of bytes to allocate.
- * @param file, line The expanded values of __FILE__ and __LINE__.
+ * @param file The expanded value of __FILE__.
+ * @param line The expanded values of __LINE__.
  * @return The pointer to the beginning of newly allocated memory. 
  * To avoid a memory leak, the returned pointer must be deallocated with free().
  */
@@ -40,7 +41,8 @@ void *xmalloc(size_t size, const char *file, int line);
  * 
  * @param num Number of objects to allocate.
  * @param size Size of each object.
- * @param file, line The expanded values of __FILE__ and __LINE__.
+ * @param file The expanded value of __FILE__.
+ * @param line The expanded values of __LINE__.
  * @return The pointer to the beginning of newly allocated memory. 
  * To avoid a memory leak, the returned pointer must be deallocated with free().
  */
@@ -50,7 +52,8 @@ void* xcalloc(size_t num, size_t size, const char *file, int line);
 /**
  * Generate an integer between the given ranges, inclusive.
  * 
- * @param min, max Inclusive bounds of the random integer to be generated.
+ * @param min Inclusive minimal bound of random integer to be generated.
+ * @param max Inclusive maximal bound of random integer to be generated.
  * @return Random integer in the interval [min, max].
  */
 int randint(int min, int max);

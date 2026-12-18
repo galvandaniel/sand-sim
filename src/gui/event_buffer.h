@@ -14,7 +14,7 @@
  * This value has been chosen empirically to accomodate as many events as SDL
  * normally processes from frame-to-frame while minimizing memory footprint.
  */
-constexpr int MAX_BUFFERED_EVENTS = 16;
+static constexpr int MAX_BUFFERED_EVENTS = 16;
 
 /**
  * Type defining 

@@ -30,7 +30,7 @@ enum num_args {
  * 
  * @param binary_name Name of running executable.
  */
-void print_usage_string(char *binary_name);
+void print_usage_string(const char *binary_name);
 
 
 /**

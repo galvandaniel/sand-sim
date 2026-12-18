@@ -4,8 +4,6 @@
 #include "utils.h"
 
 #include <SDL3/SDL.h>
-#include <SDL3/SDL_init.h>
-#include <SDL3_image/SDL_image.h>
 
 #include <stdlib.h>
 
@@ -31,10 +29,10 @@ struct Cursor *create_cursor()
 
     struct Cursor *new_cursor = SAFE_CALLOC(1, sizeof(*new_cursor));
 
-    // Initialize cursors icons used.
+    // Initialize cursor icons used.
     for (int i = 0; i < NUM_CURSOR_ICONS; ++i)
     {
-        SDL_Surface *cursor_surface = SDL_CHECK(IMG_Load(CURSOR_TEXTURE_FILENAMES[i]));
+        SDL_Surface *cursor_surface = load_surface(CURSOR_TEXTURE_FILENAMES[i]);
         new_cursor->icons[i] = SDL_CHECK(SDL_CreateColorCursor(cursor_surface, 0, 31));
         SDL_DestroySurface(cursor_surface);
     }
@@ -59,7 +57,7 @@ void destroy_cursor(struct Cursor *cursor)
 }
 
 
-struct SandboxPoint scale_screen_coords(SDL_FPoint window_coords, struct Sandbox *sandbox)
+struct SandboxPoint scale_screen_coords(SDL_FPoint window_coords, const struct Sandbox *sandbox)
 {
     // Downscale the window coordinates to sandbox coordinates.
     float raw_row = window_coords.y / TILE_SCALE;

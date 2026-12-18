@@ -19,7 +19,6 @@ This project is to be continuously expanded with additional customization option
 #### Linux
 - Contents of `sand-sim` directory as downloaded from the "releases" tab.
 - [SDL3](https://github.com/libsdl-org/SDL)
-- [SDL3_image](https://github.com/libsdl-org/SDL_image)
 
 #### Windows
 - Contents of `sand-sim-mingw` or `sand-sim-msvc` directory as downloaded from the "releases" tab.
@@ -37,7 +36,7 @@ SDL3 is required for sand-sim to run.
 
 #### Windows
 
-To have SDL3 installed for use by sand-sim, the provided `SDL3.dll` and `SDL3_image.dll` must be
+To have SDL3 installed for use by sand-sim, the provided `SDL3.dll` must be
 present in the same directory as `sand-sim.exe`. Inside both `sand-sim-mingw` and `sand-sim-msvc`,
 this structure is already setup correctly.
 
@@ -56,12 +55,6 @@ To do this, run the following:
 
 ```bash
 sudo apt install libsdl3-0
-```
-
-SDL3_image is also required, which can be installed similarly:
-
-```bash
-sudo apt install libsdl3-image0
 ```
 
 Once SDL3 is installed, sand-sim can be run using the provided binary:
@@ -152,12 +145,11 @@ can be used to compile sand-sim once the required dependencies are in place.
 > [!NOTE]
 > The compilation instructions below assume a Debian-based Linux enviroment. 
 
-Compiling sand-sim's Linux version requires the development versions of 
-SDL3 and SDL3_image, which can be installed on Debian-based systems with the commands:
+Compiling sand-sim's Linux version requires the development version of 
+SDL3 which can be installed on Debian-based systems with the command:
 
 ```bash
 sudo apt install libsdl3-dev
-sudo apt install libsdl3-image-dev
 ```
 
 Compilation on Linux requires clang and pkg-config, which can be installed with the commands:
@@ -276,14 +268,26 @@ nmake clean
 
 Building sand-sim is entirely CLI-based, so any popular C/C++ IDE or text editor can be used. 
 
-VSCode and CLion are recommended for their native integration with [clangd](https://clangd.llvm.org/) as a C language server.
+VSCode and CLion are recommended for their native integration with [clangd](https://clangd.llvm.org/) as a C language server. 
 
-clangd requires a `compile_commands.json` to provided proper language server analysis. Having a compilation database present at the project root allows CLion or VSCode with an installed [clangd VSCode extension](https://marketplace.visualstudio.com/items?itemName=llvm-vs-code-extensions.vscode-clangd) to recognize sand-sim's dependencies and provide
-in-editor hints and documentation.
+> [!Tip]
+> The sand-sim codebase tries to follow a style fit to idiomatic C, so out-of-the-box CLion may complain of numerous stylistic issues. It is recommended that the below warnings be disabled inside the project CLion config to silence noisy output:
+> - Editor > General > Code Completion > Popup > "Add '#include' after completion of a member of an incomplete class"
+> - Editor > Code Style > C/C++ > Braces Layout > At next line (BSD Style)
+> - Editor > Inspections > C/C++ > Common Practices and Code Improvements
+>   - "Aggregate initialization can use designated initializers for better readability"
+>   - "Local variable can be made const"
+>   - "Parameter can be made const"
+>   - "Parameter can be made pointer/reference to const" (Raw pointers to `const` do not propagate `const`-correctness to nested pointer members. Overuse in prototypes can be misleading)
 
-With a created `compile_commands.json`, the [Clang Static Analyzer](https://clang-analyzer.llvm.org/) can be also used via clang-tidy to analyze the sand-sim source against the defined checks in the provided `.clang-tidy` at project root. This `.clang-tidy` file defines several checks that lint the sand-sim codebase for error-prone C code, while also providing reasonable exceptions for idiomatic C.
+Both CLion and clangd require a `compile_commands.json` to provided proper language server analysis. Having a compilation database present at the project root allows CLion or VSCode with an installed [clangd VSCode extension](https://marketplace.visualstudio.com/items?itemName=llvm-vs-code-extensions.vscode-clangd) to recognize sand-sim's dependencies and provide
+in-editor hints and documentation against the project's configured style.
 
-The instructions that follow assume the necessary steps have first been taken to build sand-sim.
+With a created `compile_commands.json`, the [Clang Static Analyzer](https://clang-analyzer.llvm.org/) can be also used via clang-tidy to analyze the sand-sim source against the defined checks in the provided `.clang-tidy` at project root. With `compile_commands.json`, sand-sim may also be [imported in CLion as a compilation database project](https://www.jetbrains.com/help/clion/compilation-database.html) to enable in-IDE building and debugging.
+
+The project's `.clang-tidy` file defines several checks that lint the sand-sim codebase for error-prone C code, while also providing reasonable exceptions for idiomatic C and disabling C++-oriented checks.
+
+The instructions that follow assume the necessary steps have first been taken to [build sand-sim](#building-from-source).
 
 ### Developing on Linux
 
@@ -356,10 +360,16 @@ sand-sim can then be compiled for debugging like so:
 make debug
 ```
 
-And run with combined AddressSanitizer  + LeakSanitizer stack tracing like so:
+And run with combined AddressSanitizer  + LeakSanitizer stack tracing like so in a terminal environment:
 ```bash
 ASAN_OPTIONS=fast_unwind_on_malloc=false ./sand-sim
 ```
+
+> [!NOTE]
+> Invocation of ASAN and LSAN inside a debugger may crash on exit with "LeakSanitizer has encountered a fatal error."
+> This can occur for a variety of reasons, most prominently due to debugger use of `ptrace()` syscalls that are incompatible with ASAN+LSAN.
+>
+> To get accurate sanitization results, run the debug sand-sim compile outside any debugger.
 
 ### Developing on Windows
 
@@ -422,6 +432,9 @@ A debug compile of sand-sim is also available, enabled to run with [AddressSanit
 
 The debug sand-sim compile additionally disables optimization and generates DWARF symbols for use with LLDB.
 
+> [!IMPORTANT]
+> Do not try to run the debug build of sand-sim outside a developer-enabled Git Bash. It is likely that a normal Windows install does not have the AddresSanitizer LLVM binaries available in PATH, so this will likely fail with "The code execution cannot proceed because clang_rt.asan_dynamic-x86_64.dll was not found."
+
 To produce the debug build of sand-sim, first enter a developer-enabled Git Bash terminal:
 
 ```bash
@@ -456,15 +469,15 @@ LLDB will then catch a SIGTRAP signal and stop sand-sim immediately after initia
 to set breakpoints. Once ready to start, simply pass `continue` to LLDB.
 
 > [!NOTE]
-> The `enter_bash.bat` script assumes that the AddressSanitizer LLVM distribution is avaiable at `C:\Program Files\LLVM\lib\clang\23\lib\windows`, the default install location. If this does not match the LLVM install location, debug compilation may fail, or the resulting sand-sim.exe binary may fail to run in LLDB with "Process prematurely exited with 0xc0000135" due to being unable to find ASAN. Modify `enter_bash.bat` with the appropriate LLVM ASAN install location if this occurs.
-
-> [!WARNING]
-> Do not try to run the debug build of sand-sim outside a developer-enabled Git Bash. It is likely that a normal Windows install does not have the AddresSanitizer LLVM binaries available in PATH, so this will likely fail with "The code execution cannot proceed because clang_rt.asan_dynamic-x86_64.dll was not found."
+> The `enter_bash.bat` script assumes that the AddressSanitizer LLVM distribution is avaiable at `C:\Program Files\LLVM\lib\clang\23\lib\windows`, the default install location. If this does not match the LLVM install location, debug compilation may fail, or the resulting sand-sim.exe binary may fail to run in LLDB with "Process prematurely exited with 0xc0000135" due to being unable to find ASAN. 
+>
+> Modify `enter_bash.bat` with the appropriate LLVM ASAN install location if the above occurs.
 
 ## Project and Source File Organization
 
 - `assets/*` - Visual and audio assets used in GUI.
 - `libs/*` - Pre-compiled third-party library code and headers.
+- `external/*` - Vendored header-only and single-source third-party library code and headers.
 - `src/main.c` - Program entry-point.
 - `src/gui/*` - Core GUI rendering logic of sandbox in SDL3.
 - `src/sim/*` - Core sandbox simulation logic.

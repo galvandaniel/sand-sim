@@ -1,0 +1,10 @@
+# Disable almost all checks for header-only and header+source-only library code.
+# clang-tidy will error if ALL checks are disabled... to avoid this, we have to enable at least one check.
+#
+# I think we can all agree that use of goto in library code is bad.
+#
+# Credit to Greg on SO for this idea.
+# (https://stackoverflow.com/questions/58338202/cmake-clang-tidy-disable-checking-in-directory)
+Checks:
+  - '-*'
+  - 'cppcoreguidelines-avoid-goto'
